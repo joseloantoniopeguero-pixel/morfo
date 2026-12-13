@@ -186,6 +186,15 @@ def cambiar(n, e, f):
     return True
 
 
+def hay_techo(n, x0, x1, desde_y):
+    for cx in range(int(x0), int(x1) + 1):
+        if 0 <= cx < n.ancho:
+            for cy in range(max(int(desde_y), 0), H):
+                if n.t[cx][cy] in ("s", "c", "p"):
+                    return True
+    return False
+
+
 def paso(n, e, v, pulsado):
     """Un paso de física. Devuelve False si muere."""
     w, h = TAM[e.forma]
@@ -198,7 +207,8 @@ def paso(n, e, v, pulsado):
         elif e.forma == "R" and justo:
             e.vy = SALTO * e.grav; e.suelo = False
         elif e.forma == "D" and justo:
-            e.grav = -e.grav; e.suelo = False
+            if e.grav < 0 or hay_techo(n, e.x, e.x + w + 3, SUELO + 2):
+                e.grav = -e.grav; e.suelo = False
     e.prev = pulsado
     # horizontal
     e.x += v * DT
@@ -237,6 +247,9 @@ def paso(n, e, v, pulsado):
         e.suelo = hacia_suelo
     else:
         e.suelo = en_suelo(n, e)
+    # sin techo encima con la gravedad invertida: vuelve a la normal
+    if e.grav < 0 and not hay_techo(n, e.x, e.x + w, e.y + h - 0.01):
+        e.grav = 1; e.suelo = False
     # botón: el hexágono lo hunde con su peso
     if e.forma == "H" and e.suelo and e.grav > 0:
         for cx in range(int(e.x), int(e.x + w) + 1):

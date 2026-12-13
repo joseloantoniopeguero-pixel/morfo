@@ -251,6 +251,8 @@ fun PantallaJuego(d: DefNivel, onSalir: () -> Unit, onSiguiente: (DefNivel?) -> 
     val particulas = remember(d) { ArrayList<Particula>() }
     var destello by remember(d) { mutableStateOf(0f) }
     var formaRechazada by remember(d) { mutableStateOf(0f) }
+    var aviso by remember(d) { mutableStateOf("") }
+    var avisoTiempo by remember(d) { mutableStateOf(0f) }
 
     fun chispas(x: Float, y: Float, color: Color, n: Int) {
         repeat(n) {
@@ -281,6 +283,7 @@ fun PantallaJuego(d: DefNivel, onSalir: () -> Unit, onSiguiente: (DefNivel?) -> 
                                 Evento.ESTRELLA -> chispas(motor.x + 1, motor.y + 1, Color(0xFFFFE27A), 12)
                                 Evento.CRISTAL -> motor.rotos.forEach { (cx, cy) -> if (Math.random() < 0.5) chispas(cx + 0.5f, cy + 0.5f, Color(0xFFBFF4FF), 2) }.also { motor.rotos.clear() }
                                 Evento.BOTON -> chispas(motor.x + 1, Fis.SUELO.toFloat(), Color(0xFFFFD43B), 16)
+                                Evento.SIN_TECHO -> { aviso = "¡Aquí no hay techo! El rombo solo sube donde hay techo."; avisoTiempo = 1.6f }
                                 Evento.FIN -> {
                                     if (!terminado) {
                                         terminado = true
@@ -301,6 +304,7 @@ fun PantallaJuego(d: DefNivel, onSalir: () -> Unit, onSiguiente: (DefNivel?) -> 
                 }
                 destello = (destello - dt * 3f).coerceAtLeast(0f)
                 formaRechazada = (formaRechazada - dt * 3f).coerceAtLeast(0f)
+                avisoTiempo = (avisoTiempo - dt).coerceAtLeast(0f)
                 tick++
             }
         }
@@ -436,6 +440,14 @@ fun PantallaJuego(d: DefNivel, onSalir: () -> Unit, onSiguiente: (DefNivel?) -> 
             }
             Text("⭐ ${motor.nivel.estrellas.count { it.cogida }}/${motor.nivel.estrellas.size}", color = Color(0xFFFFE27A), fontWeight = FontWeight.Bold)
             Text("   Intento ${if (tick >= 0) motor.intentos else 0}", color = Color(0xCCFFFFFF), fontSize = 13.sp)
+        }
+
+        // Aviso temporal
+        if (avisoTiempo > 0f) {
+            Text(
+                aviso, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                modifier = Modifier.align(Alignment.Center).clip(RoundedCornerShape(12.dp)).background(Color(0xCCDC2626)).padding(horizontal = 16.dp, vertical = 10.dp)
+            )
         }
 
         // Botones de forma

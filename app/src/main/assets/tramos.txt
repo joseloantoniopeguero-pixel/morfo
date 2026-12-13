@@ -129,10 +129,11 @@ estrella 26 10
 @ m5_largo 5 2
 largo 70
 senal 4 D
-techo 10 46
-pinchos 18 30
+techo 10 50
+pinchos 18 10
 pinchost 30 2
-estrella 40 10
+pinchos 42 10
+estrella 36 6
 
 @ m5_zigzag 5 3
 largo 72

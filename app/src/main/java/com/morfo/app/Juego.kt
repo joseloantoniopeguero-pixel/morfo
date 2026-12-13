@@ -21,7 +21,7 @@ enum class Forma(val letra: Char, val w: Float, val h: Float, val nombre: String
     O('O', 0.9f, 0.9f, "Círculo", "Es pequeño: cabe por los túneles bajos donde el cuadrado se atasca.", 0xFFFF7A3D, 2),
     T('T', 1.8f, 1.8f, "Triángulo", "Su punta rompe los muros de cristal. Las demás formas chocan.", 0xFF3DD9FF, 3),
     R('R', 2.4f, 0.9f, "Rectángulo", "Toca para saltar y MANTÉN pulsado para planear sobre los abismos.", 0xFF7CFF6B, 4),
-    D('D', 1.8f, 1.8f, "Rombo", "Toca para invertir la gravedad y correr por el techo.", 0xFFFF5FD2, 5),
+    D('D', 1.8f, 1.8f, "Rombo", "Donde haya techo, toca para subir y correr por él. Toca otra vez para bajar. Si el techo se acaba, bajas solo.", 0xFFFF5FD2, 5),
     H('H', 1.8f, 1.8f, "Hexágono", "Es pesado: al pasar por encima hunde los botones amarillos que abren las puertas.", 0xFFB58CFF, 6);
 
     companion object {
@@ -158,7 +158,7 @@ object Generador {
     }
 }
 
-enum class Evento { NADA, MUERTE, ESTRELLA, CRISTAL, BOTON, SALTO, FIN }
+enum class Evento { NADA, MUERTE, ESTRELLA, CRISTAL, BOTON, SALTO, FIN, SIN_TECHO }
 
 /** El jugador y la física. Un paso = 1/120 s. */
 class Motor(val nivel: Nivel, val velocidad: Float, val formasDisponibles: List<Forma>) {
@@ -208,6 +208,15 @@ class Motor(val nivel: Nivel, val velocidad: Float, val formasDisponibles: List<
         return false
     }
 
+    /** ¿Hay algo sólido encima, entre las columnas x0 y x1, desde la altura desdeY hasta arriba? */
+    private fun hayTecho(x0: Float, x1: Float, desdeY: Float): Boolean {
+        for (cx in fl(x0)..fl(x1)) for (cy in maxOf(fl(desdeY), 0) until Fis.H) {
+            val v = nivel.get(cx, cy)
+            if (v == SOLIDO || v == CRISTAL || v == PUERTA) return true
+        }
+        return false
+    }
+
     private fun enSuelo(): Boolean = solapa(x, y + if (grav > 0) -0.02f else 0.02f, forma.w, forma.h, null)
 
     /** Cambia de forma si hay sitio. */
@@ -229,7 +238,12 @@ class Motor(val nivel: Nivel, val velocidad: Float, val formasDisponibles: List<
                 (forma == Forma.Q || forma == Forma.O || forma == Forma.T) && pulsado -> { vy = Fis.SALTO * grav; suelo = false; eventos += Evento.SALTO }
                 forma == Forma.H && pulsado -> { vy = Fis.SALTO_HEX * grav; suelo = false; eventos += Evento.SALTO }
                 forma == Forma.R && justo -> { vy = Fis.SALTO * grav; suelo = false; eventos += Evento.SALTO }
-                forma == Forma.D && justo -> { grav = -grav; suelo = false; eventos += Evento.SALTO }
+                forma == Forma.D && justo -> {
+                    // Solo se invierte si hay techo encima: así nunca sale volando sin control.
+                    if (grav < 0 || hayTecho(x, x + w + 3, (Fis.SUELO + 2).toFloat())) {
+                        grav = -grav; suelo = false; eventos += Evento.SALTO
+                    } else eventos += Evento.SIN_TECHO
+                }
             }
         }
         prev = pulsado
@@ -264,6 +278,9 @@ class Motor(val nivel: Nivel, val velocidad: Float, val formasDisponibles: List<
         } else {
             suelo = enSuelo()
         }
+
+        // Si se acaba el techo con la gravedad invertida, vuelve sola a la normal
+        if (grav < 0 && !hayTecho(x, x + w, y + h - 0.01f)) { grav = 1; suelo = false }
 
         // El hexágono hunde los botones
         if (forma == Forma.H && suelo && grav > 0) {
