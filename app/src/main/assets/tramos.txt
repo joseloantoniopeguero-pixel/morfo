@@ -1,0 +1,184 @@
+# Tramos de obstáculos de Morfo.
+# Cada tramo: "@ nombre mundo dificultad" y luego órdenes, una por línea.
+# Coordenadas en casillas. El suelo ocupa las filas 0-3; el jugador corre sobre la fila 4. Altura total: 16.
+# largo N | hueco x w | pinchos x n | pinchost x n | bloque x w h | plataforma x w y
+# tunel x n | cristal x | techo x n | boton x w | puerta x | forma x S | senal x S | estrella x y
+# Formas: Q cuadrado, O círculo, T triángulo, R rectángulo, D rombo, H hexágono
+
+# ---------------- Mundo 1: cuadrado (saltar)
+@ m1_intro 1 1
+largo 30
+pinchos 14 1
+estrella 15 8
+
+@ m1_doble 1 1
+largo 34
+pinchos 10 2
+pinchos 24 2
+estrella 25 9
+
+@ m1_bloques 1 1
+largo 36
+bloque 12 3 2
+bloque 26 3 3
+estrella 13 9
+
+@ m1_hueco 1 2
+largo 32
+hueco 13 3
+estrella 14 8
+
+@ m1_escalera 1 2
+largo 44
+bloque 10 4 1
+bloque 14 4 2
+bloque 18 4 3
+pinchos 22 3
+estrella 19 10
+
+@ m1_mixto 1 3
+largo 42
+pinchos 10 3
+bloque 20 3 2
+pinchos 23 2
+hueco 32 4
+estrella 21 10
+
+# ---------------- Mundo 2: círculo (túneles bajos)
+@ m2_intro 2 1
+largo 40
+senal 4 O
+tunel 14 10
+estrella 18 4
+
+@ m2_tunel_largo 2 2
+largo 52
+senal 4 O
+tunel 14 22
+pinchos 40 1
+
+@ m2_salto_tunel 2 2
+largo 48
+pinchos 8 2
+senal 12 O
+tunel 22 12
+estrella 27 4
+
+@ m2_alterna 2 3
+largo 60
+senal 4 O
+tunel 12 8
+senal 22 Q
+bloque 32 3 2
+pinchos 35 2
+senal 40 O
+tunel 48 8
+
+# ---------------- Mundo 3: triángulo (rompe cristal)
+@ m3_intro 3 1
+largo 36
+senal 4 T
+cristal 18
+estrella 22 5
+
+@ m3_doble_cristal 3 2
+largo 46
+senal 4 T
+cristal 16
+pinchos 24 2
+cristal 34
+
+@ m3_cristal_tunel 3 3
+largo 60
+senal 4 T
+cristal 14
+senal 20 O
+tunel 30 10
+senal 42 T
+cristal 52
+
+# ---------------- Mundo 4: rectángulo (planea)
+@ m4_intro 4 1
+largo 44
+senal 4 R
+hueco 14 12
+estrella 20 7
+
+@ m4_abismo 4 2
+largo 50
+senal 4 R
+hueco 14 16
+estrella 22 7
+
+@ m4_planeo_pinchos 4 3
+largo 60
+senal 4 R
+hueco 12 10
+pinchos 30 2
+hueco 42 9
+estrella 17 8
+
+# ---------------- Mundo 5: rombo (gravedad al revés)
+@ m5_intro 5 1
+largo 56
+senal 4 D
+techo 10 34
+pinchos 18 18
+estrella 26 10
+
+@ m5_largo 5 2
+largo 70
+senal 4 D
+techo 10 46
+pinchos 18 30
+pinchost 30 2
+estrella 40 10
+
+@ m5_zigzag 5 3
+largo 72
+senal 4 D
+techo 10 52
+pinchos 18 14
+pinchost 36 3
+pinchos 42 14
+
+# ---------------- Mundo 6: hexágono (pesado: hunde botones)
+@ m6_intro 6 1
+largo 40
+senal 4 H
+boton 10 6
+puerta 26
+estrella 18 8
+
+@ m6_boton_pinchos 6 2
+largo 48
+senal 4 H
+boton 10 5
+pinchos 20 2
+puerta 32
+
+@ m6_forma 6 3
+largo 64
+senal 4 H
+boton 8 5
+puerta 20
+senal 26 O
+tunel 34 8
+senal 44 T
+cristal 54
+
+# ---------------- Puertas de forma (desde el mundo 3): solo pasa la forma dibujada
+@ g_puerta_circulo 3 2
+largo 30
+senal 4 O
+forma 16 O
+
+@ g_puerta_triangulo 4 2
+largo 30
+senal 4 T
+forma 16 T
+
+@ g_puerta_rombo 6 2
+largo 30
+senal 4 D
+forma 16 D
